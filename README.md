@@ -2,7 +2,7 @@
 
 **[Открыть приложение →](https://benjaminpt.github.io/Wine-/)**
 
-Карточки по вину и сомелье, тест, дегустационный блокнот. Работает офлайн, устанавливается на iOS, Android, Windows, macOS.
+Карточки по вину и сомелье, уроки, личная библиотека (PDF, FB2, TXT), тест, дегустационный блокнот. Работает офлайн, устанавливается на iOS, Android, Windows, macOS.
 
 Запуск: `python3 -m http.server` и открыть http://localhost:8000.
 Публикация: GitHub → Settings → Pages → Deploy from a branch → main / (root).

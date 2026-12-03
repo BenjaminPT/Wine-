@@ -28,3 +28,6 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;g
 nav button{flex:1;max-width:150px;padding:4px;font-size:13px;border-color:transparent;background:transparent}
 nav [aria-current=page]{color:var(--wine);font-weight:700;border-color:var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 12px}summary{cursor:pointer;padding:12px 0;font-weight:600}details p{margin:0 0 12px}
+.btn{display:block;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;text-align:center}
+.text p{margin:0 0 12px;overflow-wrap:anywhere}.found{outline:2px solid var(--wine);outline-offset:4px;border-radius:4px}

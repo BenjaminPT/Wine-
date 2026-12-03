@@ -33,13 +33,13 @@ function learn(){
  const list=pool(),all=CARDS.filter(c=>deck==='all'||c.deck===deck),done=all.filter(c=>known.has(c.id)).length;
  i=list.length?(i+list.length)%list.length:0;const c=list[i];
  view.innerHTML=`<div class="chips">${[['all','Все'],...DECKS].map(([k,n])=>`<button data-deck="${k}" aria-pressed="${k===deck}">${n}</button>`).join('')}<button data-act="new" aria-pressed="${onlyNew}">Только невыученные</button></div>
- <p aria-live="polite">Выучено ${done} из ${all.length}</p><div class="bar"><i style="width:${done/all.length*100}%"></i></div>`+(c?`
+ <p aria-live="polite">Выучено ${done} из ${all.length}</p><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div>`+(c?`
  <button class="flip" data-act="flip" aria-expanded="false"><div class="inner">
   <div class="face">${art(c.art,c.color)}<span class="q">${c.q}</span><small>${i+1} / ${list.length} · нажмите, чтобы перевернуть</small></div>
   <div class="face back" inert><span class="q">${c.q}</span><span class="a">${c.a}</span></div></div></button>
  <p id="src" hidden><small>${source(c)}</small></p>
  <div class="row"><button data-act="again">Повторить позже</button><button class="primary" data-act="know">Знаю</button></div>
- <div class="row"><button data-act="prev">Назад</button><button data-act="next">Дальше</button></div>`:'<article>Всё выучено. Отключите фильтр, чтобы повторить.</article>');
+ <div class="row"><button data-act="prev">Назад</button><button data-act="next">Дальше</button></div>`:'<article>Здесь нет карточек для повторения. Отключите фильтр или добавьте свои во вкладке «Читать».</article>');
 }
 const shuffle=a=>{a=[...a];for(let n=a.length-1;n>0;n--){const m=Math.random()*(n+1)|0;[a[n],a[m]]=[a[m],a[n]]}return a};
 function newQuiz(){quiz={list:shuffle(CARDS).slice(0,10),n:0,score:0,picked:null,opts:null}}
@@ -83,7 +83,7 @@ document.addEventListener('click',e=>{
  else return;
  learn();enter();
 });
-document.addEventListener('submit',e=>{e.preventDefault();const n=Object.fromEntries(new FormData(e.target));n.date=new Date().toLocaleDateString('ru-RU');store.set('notes',[n,...store.get('notes',[])]);notes()});
+document.addEventListener('submit',e=>{if(e.target.id!=='f')return;e.preventDefault();const n=Object.fromEntries(new FormData(e.target));n.date=new Date().toLocaleDateString('ru-RU');store.set('notes',[n,...store.get('notes',[])]);notes()});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(screens[t]&&t!==tab)show(t)});
 show(screens[location.hash.slice(1)]?location.hash.slice(1):'learn');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
