@@ -2,7 +2,7 @@
 const CHECKED='3 декабря 2026';
 const SRC={
  oiv:['OIV: мировой рынок вина в 2025','https://www.oiv.int/sites/default/files/2026-05/OIV_EN_Press_release_State-of_the_World-Wine_Sector.pdf'],
- sugar:['Регламент 2019/33, Приложение III (редакция legislation.gov.uk)','https://legislation.gov.uk/eur/2019/33/annex/III/2018-10-17/data.xht'],
+ sugar:['Регламент ЕС 2019/33, Приложение III (редакция от 18.01.2025)','https://eur-lex.europa.eu/eli/reg_del/2019/33/2025-01-18'],
  champ:['Comité Champagne: аппелласьон','https://www.champagne.education/sites/default/files/2026-08/Factsheet%20-%20The%20Champagne%20Appellation%20%28AOC%29.pdf'],
  rioja:['Rioja DOCa: классификация','https://riojawine.com/en/the-designation/classification/'],
  de:['Wines of Germany: закон о вине','https://www.winesofgermany.com/wine-industry/wine-law-and-regulations'],
@@ -12,7 +12,12 @@ const SRC={
  temp:['JancisRobinson.com: как подавать вино','https://www.jancisrobinson.com/learn/drinking-wine/how-to-serve-wine'],
  who:['ВОЗ: безопасной дозы алкоголя нет','https://www.who.int/europe/ru/news/item/04-01-2023-no-level-of-alcohol-consumption-is-safe-for-our-health'],
  unesco:['ЮНЕСКО: квеври','https://ich.unesco.org/en/RL/ancient-georgian-traditional-qvevri-wine-making-method-00870'],
- levels:['WSET: уровни сомелье (статья 2019, проверьте актуальность)','https://wsetglobal.com/knowledge-centre/blog/2019/may/07/understanding-the-sommelier-levels']
+ oiv26:['OIV: первая оценка урожая 2026','https://www.oiv.int/press/oiv-releases-2026-world-wine-production-first-estimates'],
+ chard:['Comité Champagne: Chardonnay rosé (2025)','https://www.champagne.fr/system/files/2025-10/Communique%cc%81%20de%20presse%20-%20Chardonnay%20Rose.pdf'],
+ nolow:['Европарламент: «винный пакет»','https://www.europarl.europa.eu/news/en/press-room/20260205IPR33615/'],
+ nolowdate:['CEEV: сроки применения регламента 2026/471','https://www.ceev.eu/medias/6751/20260901-CEEV-Brief-on-entry-into-application-New-labelling-rules-for-NoLow-W-and-AWP.pdf'],
+ cms:['Court of Master Sommeliers Europe: курсы','https://courtofmastersommeliers.org/courses'],
+ levels:['WSET и CMS: обзор уровней (статья WSET, 2019)','https://wsetglobal.com/knowledge-centre/blog/2019/may/07/understanding-the-sommelier-levels']
 };
 const DECKS=[['grapes','Сорта'],['regions','Регионы и законы'],['styles','Стили'],['service','Сервис'],['tasting','Дегустация'],['pro','Профессия']];
 // [колода, картинка, цвет, вопрос, ответ, источник]
@@ -67,7 +72,11 @@ const CARDS=[
 ['tasting','nose',O,'Летучая кислотность','Запах уксуса. Выше примерно 0,7 г/л обычно портит вино.','awri'],
 ['tasting','nose',O,'Редукция','Сероводород: тухлое яйцо. Меркаптаны: лук, резина, капуста.','awri'],
 ['tasting','nose',O,'Окисление','Приглушённый аромат, картон, сено, хересные тона; ацетальдегид — битое яблоко.','awri'],
-['pro','cap',G,'Court of Master Sommeliers','Четыре уровня: Introductory → Certified → Advanced → Master Sommelier.','levels'],
+['pro','cap',G,'Court of Master Sommeliers','Четыре уровня: Introductory → Certified → Advanced → Master Sommelier.','cms'],
 ['pro','cap',G,'WSET по вину','Четыре уровня: Level 1, 2, 3 и Level 4 Diploma.','levels'],
 ['pro','cap',R,'Алкоголь и здоровье','ВОЗ: безопасного уровня употребления не существует; алкоголь — канцероген группы 1. При дегустации вино можно сплёвывать.','who']
+// новые карточки добавлять только в конец: прогресс привязан к порядковому номеру
+,['regions','hills',G,'Урожай вина в мире в 2026 году (первая оценка)?','Около 225 млн гектолитров (диапазон 220–230), примерно на 1% меньше 2025 года. Это предварительная оценка от 18 ноября 2026.','oiv26']
+,['styles','grape',W,'Какие 8 основных сортов разрешены в Шампани?','Пино нуар, менье, шардоне, арбан, пти мелье, пино блан, пино гри и (с 31 июля 2025) шардоне розовый.','chard']
+,['regions','bottle',G,'ЕС: новые правила для безалкогольных вин','«Alcohol-free» с «0,0%» — не более 0,05% спирта. «Alcohol-reduced» — выше 0,5% и минимум на 30% слабее обычного. Для вин новые обозначения обязательны с 19 сентября 2027 (регламент 2026/471).','nolow']
 ].map((c,i)=>({id:'c'+i,deck:c[0],art:c[1],color:c[2],q:c[3],a:c[4],src:c[5]||null}));

@@ -27,7 +27,8 @@ function enter(){
   .from('#view .flip, #view .stack > *, #view article',{autoAlpha:0,y:16,stagger:.04},'<0.1');
 }
 const pool=()=>CARDS.filter(c=>(deck==='all'||c.deck===deck)&&(!onlyNew||!known.has(c.id)));
-const source=c=>c.src?`<a href="${SRC[c.src][1]}" target="_blank" rel="noopener">${SRC[c.src][0]}</a> · проверено ${CHECKED}`:'Справочный материал, по первоисточнику не сверялся';
+const link=k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
+const source=c=>c.src?`${link(c.src)}${c.src==='nolow'?', '+link('nolowdate'):''} · проверено ${CHECKED}`:'Справочный материал, по первоисточнику не сверялся';
 
 function learn(){
  const list=pool(),all=CARDS.filter(c=>deck==='all'||c.deck===deck),done=all.filter(c=>known.has(c.id)).length;

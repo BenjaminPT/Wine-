@@ -1,4 +1,4 @@
-const V='loza-v3';
+const V='loza-v4';
 const FILES=['./','index.html','style.css','data.js','app.js','textbook.js','reader.js','manifest.webmanifest','icons/icon.svg','icons/180.png','icons/192.png','icons/512.png'];
 const GSAP='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(async c=>{await c.addAll(FILES);await c.add(GSAP).catch(()=>{})}).then(()=>self.skipWaiting())));
