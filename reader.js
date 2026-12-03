@@ -9,7 +9,8 @@ CARDS.push(...store.get('mine',[]).map(mine));
 
 async function read(){
  book=null;if(url){URL.revokeObjectURL(url);url=null}
- view.innerHTML=`<h2>Уроки</h2>${LESSONS.map(([t,p])=>`<details><summary>${t}</summary>${p.map(x=>`<p>${x}</p>`).join('')}</details>`).join('')}
+ view.innerHTML=`<h2>Учебник</h2><div class="stack">${BOOK.map(([t],n)=>`<button data-ch="${n}">${t}${store.get('read',[]).includes(n)?' · прочитано':''}</button>`).join('')}</div>
+ <h2>Классика целиком, бесплатно</h2><p>Старые книги на английском, на сайте Project Gutenberg. Это история: нормы и технологии с тех пор изменились.</p><ul>${CLASSICS.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>
  <h2>Мои книги</h2><p>PDF, FB2 или TXT. Книга остаётся только на этом устройстве и никуда не отправляется.</p>
  <label>Добавить книгу<input id="file" type="file" accept=".pdf,.fb2,.txt"></label><p id="msg" aria-live="polite"></p><div id="lib"></div>
  <h2>Своя карточка из книги</h2><form id="mine"><label>Вопрос<input name="q" required></label><label>Ответ своими словами<textarea name="a" required></textarea></label><button class="primary">Добавить в колоду «Мои»</button></form>
@@ -18,6 +19,11 @@ async function read(){
   const keys=await tx('readonly',s=>s.getAllKeys()),all=await tx('readonly',s=>s.getAll()),lib=document.getElementById('lib');
   if(lib)lib.innerHTML=all.map((b,n)=>`<article><b>${esc(b.name)}</b><div class="row"><button class="primary" data-open="${keys[n]}">Читать</button><button data-drop="${keys[n]}">Удалить</button></div></article>`).join('');
  }catch{const m=document.getElementById('msg');if(m)m.textContent='Браузер не даёт сохранить книги (например, в приватном режиме).'}
+}
+function chapter(n){
+ const [title,parts]=BOOK[n];
+ view.innerHTML=`<button data-back>← К оглавлению</button><h2>${title}</h2><div class="text">${parts.map(([h,...p])=>`<h3>${h}</h3>${p.map(x=>`<p>${x}</p>`).join('')}`).join('')}</div><div class="row">${n?`<button data-ch="${n-1}">Назад</button>`:'<span></span>'}${n<BOOK.length-1?`<button class="primary" data-ch="${n+1}">Следующая глава</button>`:''}</div>`;
+ store.set('read',[...new Set([...store.get('read',[]),n])]);scrollTo(0,0);
 }
 async function decode(blob,name){
  const buf=await blob.arrayBuffer();
@@ -54,7 +60,8 @@ view.addEventListener('change',async e=>{
 });
 view.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.open)openBook(+d.open);
+ if(d.ch)chapter(+d.ch);
+ else if(d.open)openBook(+d.open);
  else if(d.drop){if(confirm('Удалить книгу с устройства?')){await tx('readwrite',s=>s.delete(+d.drop));read()}}
  else if('back' in d)read();
  else if(d.turn){book.page+=+d.turn;page()}
