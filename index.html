@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Лоза — школа вина</title>
+<meta name="description" content="Карточки по вину и сомелье. Работает офлайн.">
+<meta name="theme-color" content="#7a1f3d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><use href="icons/icon.svg#m"/></svg><b>Лоза</b><span>18+</span></header>
+<main id="view" tabindex="-1"></main>
+<nav aria-label="Разделы">
+<button data-tab="learn">Карточки</button><button data-tab="quiz">Тест</button><button data-tab="notes">Дегустации</button><button data-tab="about">Источники</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
