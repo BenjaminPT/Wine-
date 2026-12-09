@@ -36,7 +36,7 @@ a.card:active{transform:scale(.97)}
 .box ul{margin:0;padding-left:20px}
 .box li{margin:0 0 8px}
 .big{color:var(--accent);font-size:clamp(56px,17vw,96px);font-weight:800;letter-spacing:-.06em;line-height:.9}
-.btn{display:flex;align-items:center;justify-content:center;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;min-height:64px;padding:0 24px;font:500 20px/1 inherit;font-family:inherit;text-decoration:none;width:100%;margin:8px 0;cursor:pointer;touch-action:manipulation;transition:transform .15s}
+.btn{display:flex;align-items:center;justify-content:center;background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;min-height:64px;padding:0 24px;font-weight:500;font-size:20px;line-height:1;font-family:inherit;text-decoration:none;width:100%;margin:8px 0;cursor:pointer;touch-action:manipulation;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn[disabled]{opacity:.45}
@@ -58,6 +58,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .dock>*{pointer-events:auto}
 .dock-bar{display:flex;background:var(--dock);border-radius:28px;padding:6px}
 .dock-bar a{color:var(--dock-ink)}
+.dock-bar a{width:50px!important}
 .dock-bar a,.dock-fab{display:grid;place-items:center;width:56px;height:56px;border-radius:22px;text-decoration:none}
 .dock-bar a[aria-current=page]{background:var(--accent);color:var(--btn-ink)}
 .dock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -102,3 +103,27 @@ details>summary{display:flex;justify-content:space-between;align-items:center}
 .desc .src{display:inline-flex;min-height:32px;align-items:center;color:var(--accent);font-weight:500}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:18px}
 .logo{width:44px;height:44px;flex:none}
+
+.inp{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:17px;padding:12px 16px}
+textarea.inp{resize:vertical;line-height:1.45}
+select.inp{padding-right:12px}
+.field{margin:0 0 18px}.field>label,.lab{display:block;font-weight:700;margin:0 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--accent);font-weight:500;margin:6px 0 0;min-height:0}.err:empty{display:none}
+input[aria-invalid=true]{border-width:2.5px;border-color:var(--accent)}
+.pv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.pv:empty{display:none}
+.pvi{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden}.pvi img{width:100%;height:100%;object-fit:cover;display:block}
+.pvi button{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:50%;border:0;background:var(--dock);color:var(--dock-ink);font-size:22px;cursor:pointer;touch-action:manipulation}
+.pick{border:0;padding:0;margin:0 0 18px}.pick legend{font-weight:700;padding:0;margin-bottom:6px}
+.pick details{border:1.5px solid var(--line);border-radius:18px;padding:8px 14px;margin-bottom:6px}
+.chip.sm{min-height:40px;padding:6px 14px;font-size:15px}
+.scale{padding:8px 0}.scale-b{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 2px}
+.scale-b button{min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+.scale-b button[aria-pressed=true]{background:var(--accent);color:var(--btn-ink);border-color:var(--accent)}
+.scale-f{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ncard{min-height:0;padding:10px 10px 14px}.ncard h3{margin:10px 6px 2px}.ncard .mute{display:block;margin:0 6px;font-size:14px}
+.thumb{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;background:var(--card)}
+.thumb.ph{display:grid;place-items:center}.thumb.ph .logo{width:44%;height:auto;opacity:.5}
+.photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -16px;padding:0 16px}
+.photos img{flex:none;max-width:85%;max-height:420px;border-radius:22px;scroll-snap-align:center;object-fit:cover}
+.photos img:only-child{max-width:100%}

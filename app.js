@@ -190,12 +190,117 @@ function lesson(i){
  set(`${back('#/school','Школа')}<h1 class="sm">${esc(l.t)}</h1><p class="mute">${esc(l.s)}</p>${l.b.map(blk).join('')}<div class="pn">${prev}${next}</div>`);
 }
 
+
+// ---------- Заметки о вине (IndexedDB, только на устройстве)
+let RT=0;const OBJ=[];
+const ourl=b=>{const u=URL.createObjectURL(b);OBJ.push(u);return u};
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('wine-notes',1);r.onupgradeneeded=()=>r.result.createObjectStore('notes',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+let dbp;const db=()=>dbp||(dbp=openDB());
+const tx=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('notes',mode),rq=fn(t.objectStore('notes'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+const nAll=()=>tx('readonly',s=>s.getAll()),nGet=id=>tx('readonly',s=>s.get(id)),nPut=n=>tx('readwrite',s=>s.put(n)),nDel=id=>tx('readwrite',s=>s.delete(id));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+const SCALES={sweet:['Сладость','сухое','сладкое'],acid:['Кислотность','низкая','высокая'],tannin:['Танины','мягкие','сильные'],body:['Тело','лёгкое','плотное'],alc:['Алкоголь','низкий','высокий'],finish:['Послевкусие','короткое','долгое'],rating:['Оценка','не понравилось','отлично']};
+const TYPEKEYS=Object.keys(TYPENAME);
+const shrink=async file=>{try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const s=Math.min(1,1400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b||file}catch{return file.size<8e6?file:null}};
+const grapeByText=t=>{const x=norm(t);if(!x)return null;return Object.keys(W.grapes).find(k=>{const g=W.grapes[k];return norm(g.n)===x||norm(g.o).split(' ').join(' ')===x||g.o.split(/\s*\/\s*/).some(p=>norm(p)===x)})||null};
+const regionLabels=()=>regionIds().map(x=>({v:x.r.n+' · '+x.c.n,ref:x.c.id+'/'+x.i}));
+const scaleHTML=(k,v)=>{const[l,lo,hi]=SCALES[k];return`<div class="scale" data-k="${k}"><b id="sc-${k}">${l}</b><div class="scale-b" role="group" aria-labelledby="sc-${k}">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" aria-pressed="${v===i}" aria-label="${l}: ${i} из 5">${i}</button>`).join('')}</div><div class="scale-f"><span>${lo}</span><span>${hi}</span></div></div>`};
+const pickerHTML=(id,title,sel)=>`<fieldset class="pick" data-set="${id}"><legend>${title}</legend>${AROMA.cats.map((c,ci)=>{const its=AROMA.items.filter(a=>a.c===ci);const n=its.filter(a=>sel.includes(a.k)).length;return`<details ${n?'open':''}><summary>${adot(ci)}${esc(c[0])} <span class="mute cnt">${n?'· '+n:''}</span></summary><div class="chips" style="margin-top:8px">${its.map(a=>`<button type="button" class="chip sm" data-k="${esc(a.k)}" aria-pressed="${sel.includes(a.k)}">${esc(a.k)}</button>`).join('')}</div></details>`}).join('')}</fieldset>`;
+
+async function notesList(){
+ const t=RT;
+ let all;try{all=await nAll()}catch{if(t!==RT)return;return set(`<h1 class="sm">Заметки</h1><div class="box"><p style="margin:0">Хранилище недоступно в этом режиме браузера. Откройте приложение в обычном окне, чтобы вести заметки.</p></div>`)}
+ if(t!==RT)return;
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+ let q='',ty='',sort='date';
+ const draw=()=>{
+  const toks=norm(q).split(' ').filter(Boolean);
+  let l=all.filter(n=>(!ty||n.type===ty)&&(!toks.length||(h=>toks.every(x=>(' '+h).includes(' '+x)))(norm([n.name,n.text,n.grape,n.region,n.producer,n.place,n.vintage,(n.aroma||[]).map(k=>k+' '+(AROMA.by[k]||{}).en).join(' '),(n.taste||[]).map(k=>k+' '+(AROMA.by[k]||{}).en).join(' ')].join(' ')))));
+  l.sort((a,b)=>sort==='rating'?(b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date):b.date.localeCompare(a.date)||b.created-a.created);
+  $('#nl').innerHTML=l.length?`<div class="grid">${l.map(n=>`<a class="card ncard" href="#/note/${n.id}">${n.photos&&n.photos[0]?`<img class="thumb" src="${ourl(n.photos[0])}" alt="">`:`<div class="thumb ph">${LOGO}</div>`}<h3>${esc(n.name)}</h3><span class="mute">${[n.type?TYPENAME[n.type]:'',n.vintage,n.rating?'оценка '+n.rating+'/5':''].filter(Boolean).join(' · ')||fmtDate(n.date)}</span></a>`).join('')}</div>`:`<div class="box"><p style="margin:0">${all.length?'Ничего не найдено.':'Здесь будут ваши записи: бутылка, фото, ароматы, вкус и оценка. Всё хранится на этом устройстве.'}</p></div>`;
+  $('#ncount').textContent=all.length?`${plural(l.length,['запись','записи','записей'])}${l.length!==all.length?' из '+all.length:''}`:'';
+ };
+ set(`<h1 class="sm">Заметки</h1><a class="btn" href="#/note/new">Новая заметка</a>
+ ${all.length?`<input id="nq" type="search" placeholder="Поиск по заметкам" aria-label="Поиск по заметкам" autocomplete="off"><div class="row" style="margin-top:12px" role="group" aria-label="Тип вина"><button class="chip" data-ty="" aria-pressed="true">Все</button>${TYPEKEYS.map(k=>`<button class="chip" data-ty="${k}" aria-pressed="false">${dot(k)}${TYPES[k]}</button>`).join('')}</div>
+ <div class="row" style="align-items:center"><label for="ns" class="mute">Сортировка</label><select id="ns" class="inp" style="width:auto"><option value="date">По дате</option><option value="rating">По оценке</option></select><span id="ncount" class="mute" aria-live="polite"></span></div>`:'<span id="ncount"></span>'}
+ <div id="nl"></div>
+ <details style="margin-top:20px"><summary>Резервная копия</summary><p class="mute" style="margin:8px 0">Заметки лежат только в этом браузере. Сохраняйте файл время от времени: при очистке данных браузера они пропадут.</p><button class="btn line" id="exp" style="min-height:52px;font-size:17px">Скачать копию</button><label class="btn line" style="min-height:52px;font-size:17px;cursor:pointer">Загрузить из копии<input id="imp" type="file" accept="application/json,.json" hidden></label><p id="bm" class="mute" aria-live="polite"></p></details>`);
+ draw();
+ const nq=$('#nq');if(nq)nq.oninput=()=>{q=nq.value;draw()};
+ main.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{ty=b.dataset.ty;main.querySelectorAll('[data-ty]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+ const ns=$('#ns');if(ns)ns.onchange=()=>{sort=ns.value;draw()};
+ $('#exp').onclick=async()=>{const rd=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+  const out=[];for(const n of all)out.push({...n,photos:await Promise.all((n.photos||[]).map(rd))});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'wine-notes',v:1,notes:out})],{type:'application/json'}));a.download='wine-notes-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#bm').textContent='Копия скачана.'};
+ $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='wine-notes'||!Array.isArray(d.notes))throw 0;
+  for(const n of d.notes){n.photos=await Promise.all((n.photos||[]).map(u=>fetch(u).then(r=>r.blob())));await nPut(n)}$('#bm').textContent='Загружено заметок: '+d.notes.length;setTimeout(notesList,600)}catch{$('#bm').textContent='Файл не похож на копию заметок.'}};
+}
+
+async function noteView(id){
+ const t=RT;let n;try{n=await nGet(id)}catch{n=null}
+ if(t!==RT)return;if(!n)return nf();
+ const g=grapeByText(n.grape),rr=n.rref&&n.rref.split('/'),reg=rr&&C(rr[0])&&C(rr[0]).r[+rr[1]];
+ const sc=['sweet','acid','tannin','body','alc','finish'].filter(k=>n[k]);
+ set(`${back('#/notes','Заметки')}<h1 class="sm">${esc(n.name)}</h1>
+ <div class="chips">${n.type?`<span class="pill">${dot(n.type)}${TYPES[n.type]}</span>`:''}${n.vintage?`<span class="pill">${esc(n.vintage)}</span>`:''}${n.rating?`<span class="pill">Оценка ${n.rating}/5</span>`:''}${n.grape?(g?`<a class="pill" href="#/grape/${g}">${esc(n.grape)}</a>`:`<span class="pill">${esc(n.grape)}</span>`):''}${n.region?(reg?`<a class="pill" href="#/c/${rr[0]}/${rr[1]}">${esc(n.region)}</a>`:`<span class="pill">${esc(n.region)}</span>`):''}</div>
+ ${n.photos&&n.photos.length?`<div class="photos">${n.photos.map((b,i)=>`<img src="${ourl(b)}" alt="Фото ${i+1} из ${n.photos.length}: ${esc(n.name)}">`).join('')}</div>`:''}
+ ${[['Дата',fmtDate(n.date)],['Производитель',n.producer],['Цена',n.price],['Где пробовали',n.place]].filter(x=>x[1]).map(x=>`<p style="margin:0 0 4px"><span class="mute">${x[0]}:</span> ${esc(x[1])}</p>`).join('')}
+ ${n.text?`<div class="box" style="margin-top:12px"><h3>Заметка</h3><p style="margin:0;white-space:pre-wrap">${esc(n.text)}</p></div>`:''}
+ ${(n.aroma||[]).length?`<div class="box"><h3>Аромат</h3><div class="chips">${n.aroma.filter(k=>AROMA.by[k]).map(aroLink).join('')}</div></div>`:''}
+ ${(n.taste||[]).length?`<div class="box"><h3>Вкус</h3><div class="chips">${n.taste.filter(k=>AROMA.by[k]).map(aroLink).join('')}</div></div>`:''}
+ ${sc.length?`<div class="box"><h3>Структура</h3>${sc.map(k=>bars(SCALES[k][0],n[k])).join('')}</div>`:''}
+ <a class="btn" href="#/note/${n.id}/edit">Редактировать</a><button class="btn line" id="del">Удалить заметку</button>`);
+ let armed=false;$('#del').onclick=async e=>{if(!armed){armed=true;e.target.textContent='Нажмите ещё раз, чтобы удалить';setTimeout(()=>{armed=false;e.target.textContent='Удалить заметку'},4000);return}await nDel(n.id);location.hash='#/notes'};
+}
+
+async function noteForm(id){
+ const t=RT;let n=null;if(id){try{n=await nGet(id)}catch{}if(t!==RT)return;if(!n)return nf()}
+ const S=n?{...n,aroma:[...(n.aroma||[])],taste:[...(n.taste||[])],photos:[...(n.photos||[])]}:{id:uid(),created:Date.now(),date:today(),name:'',type:'',grape:'',region:'',rref:'',vintage:'',producer:'',price:'',place:'',text:'',aroma:[],taste:[],photos:[],rating:0,sweet:0,acid:0,tannin:0,body:0,alc:0,finish:0};
+ const RL=regionLabels();
+ set(`${back(n?'#/note/'+n.id:'#/notes',n?'Заметка':'Заметки')}<h1 class="sm">${n?'Правка':'Новая заметка'}</h1>
+ <form id="nf" novalidate>
+ <div class="field"><label for="f-photo">Фото</label><div id="pv" class="pv"></div><label class="btn line" style="min-height:52px;font-size:17px;cursor:pointer">Добавить фото<input id="f-photo" type="file" accept="image/*" multiple hidden></label><p id="pe" class="err" role="alert"></p></div>
+ <div class="field"><label for="f-name">Название</label><input id="f-name" class="inp" value="${esc(S.name)}" maxlength="120" autocomplete="off" aria-describedby="ne"><p id="ne" class="err" role="alert"></p></div>
+ <div class="field"><span class="lab" id="f-ty">Тип</span><div class="chips" role="group" aria-labelledby="f-ty">${TYPEKEYS.map(k=>`<button type="button" class="chip" data-ty="${k}" aria-pressed="${S.type===k}">${dot(k)}${TYPES[k]}</button>`).join('')}</div></div>
+ <div class="field"><label for="f-grape">Сорт</label><input id="f-grape" class="inp" list="dl-g" value="${esc(S.grape)}" autocomplete="off"><datalist id="dl-g">${Object.keys(W.grapes).map(k=>`<option value="${esc(W.grapes[k].n)}">${esc(W.grapes[k].o)}</option>`).join('')}</datalist><button type="button" class="btn line" id="sug" style="min-height:48px;font-size:16px;margin-top:8px" hidden>Подставить ароматы этого сорта</button></div>
+ <div class="field"><label for="f-reg">Страна, регион</label><input id="f-reg" class="inp" list="dl-r" value="${esc(S.region)}" autocomplete="off"><datalist id="dl-r">${RL.map(r=>`<option value="${esc(r.v)}">`).join('')}</datalist></div>
+ <div class="two"><div class="field"><label for="f-vin">Год урожая</label><input id="f-vin" class="inp" inputmode="numeric" maxlength="9" value="${esc(S.vintage)}"></div><div class="field"><label for="f-date">Дата</label><input id="f-date" class="inp" type="date" value="${esc(S.date)}"></div></div>
+ <div class="field"><label for="f-prod">Производитель</label><input id="f-prod" class="inp" value="${esc(S.producer)}" maxlength="120"></div>
+ <div class="two"><div class="field"><label for="f-price">Цена</label><input id="f-price" class="inp" value="${esc(S.price)}" maxlength="40"></div><div class="field"><label for="f-place">Где пробовали</label><input id="f-place" class="inp" value="${esc(S.place)}" maxlength="120"></div></div>
+ ${pickerHTML('aroma','Аромат',S.aroma)}${pickerHTML('taste','Вкус',S.taste)}
+ <div class="field"><span class="lab">Структура</span><div class="box" style="margin:0">${['sweet','acid','tannin','body','alc','finish'].map(k=>scaleHTML(k,S[k])).join('')}</div></div>
+ <div class="field box" style="padding:14px 18px">${scaleHTML('rating',S.rating)}</div>
+ <div class="field"><label for="f-text">Описание</label><textarea id="f-text" class="inp" rows="5" maxlength="4000">${esc(S.text)}</textarea></div>
+ <button class="btn" id="save" type="submit">Сохранить</button></form>`);
+ const f=$('#nf'),pv=$('#pv');
+ const drawPv=()=>{pv.innerHTML=S.photos.map((b,i)=>`<div class="pvi"><img src="${ourl(b)}" alt="Фото ${i+1}"><button type="button" data-rm="${i}" aria-label="Убрать фото ${i+1}">×</button></div>`).join('')};drawPv();
+ pv.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){S.photos.splice(+b.dataset.rm,1);drawPv()}};
+ $('#f-photo').onchange=async e=>{$('#pe').textContent='';for(const file of e.target.files){const b=await shrink(file);if(b)S.photos.push(b);else $('#pe').textContent='Не удалось обработать часть фото.'}e.target.value='';drawPv()};
+ f.onclick=e=>{
+  const ty=e.target.closest('[data-ty]');if(ty){S.type=S.type===ty.dataset.ty?'':ty.dataset.ty;f.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===S.type));return}
+  const sc=e.target.closest('.scale button');if(sc){const k=sc.closest('.scale').dataset.k,v=+sc.dataset.v;S[k]=S[k]===v?0:v;sc.closest('.scale').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S[k]));return}
+  const ch=e.target.closest('.pick .chip');if(ch){const set_=ch.closest('.pick').dataset.set,a=S[set_],k=ch.dataset.k,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);ch.setAttribute('aria-pressed',i<0);const d=ch.closest('details');d.querySelector('.cnt').textContent=d.querySelectorAll('[aria-pressed=true]').length?'· '+d.querySelectorAll('[aria-pressed=true]').length:'';return}
+ };
+ const gin=$('#f-grape'),sug=$('#sug');const chk=()=>{sug.hidden=!(grapeByText(gin.value)&&arKeys(W.grapes[grapeByText(gin.value)]).length)};gin.oninput=chk;chk();
+ sug.onclick=()=>{const k=grapeByText(gin.value);if(!k)return;arKeys(W.grapes[k]).forEach(x=>{if(!S.aroma.includes(x))S.aroma.push(x)});f.querySelectorAll('[data-set=aroma] .chip').forEach(b=>b.setAttribute('aria-pressed',S.aroma.includes(b.dataset.k)));f.querySelectorAll('[data-set=aroma] details').forEach(d=>{const c=d.querySelectorAll('[aria-pressed=true]').length;d.querySelector('.cnt').textContent=c?'· '+c:'';if(c)d.open=true})};
+ f.onsubmit=async e=>{e.preventDefault();
+  const name=$('#f-name').value.trim();if(!name){$('#ne').textContent='Введите название, чтобы найти заметку потом.';$('#f-name').setAttribute('aria-invalid','true');$('#f-name').focus();return}
+  const btn=$('#save');btn.disabled=true;btn.textContent='Сохраняю…';
+  const reg=$('#f-reg').value.trim(),m=RL.find(r=>r.v===reg);
+  Object.assign(S,{name,grape:gin.value.trim(),region:reg,rref:m?m.ref:'',vintage:$('#f-vin').value.trim(),date:$('#f-date').value||today(),producer:$('#f-prod').value.trim(),price:$('#f-price').value.trim(),place:$('#f-place').value.trim(),text:$('#f-text').value.trim(),updated:Date.now()});
+  try{await nPut(S);location.hash='#/note/'+S.id}catch{btn.disabled=false;btn.textContent='Сохранить';$('#pe').textContent='Не удалось сохранить: нет места или хранилище недоступно.'}};
+ $('#f-name').focus();
+}
+
 function nf(){set(`<h1 class="sm">Не найдено</h1><a class="btn" href="#/">На главную</a>`)}
 function route(){
+ RT++;OBJ.splice(0).forEach(u=>URL.revokeObjectURL(u));
  const p=location.hash.replace(/^#\/?/,'').split('/');
- const nav={'':'home',c:'home',search:'search',grapes:'grapes',grape:'grapes',aromas:'grapes',aroma:'grapes',world:'home',learn:'learn',school:'school'}[p[0]];
+ const nav={'':'home',c:'home',search:'search',grapes:'grapes',grape:'grapes',aromas:'grapes',aroma:'grapes',world:'home',learn:'learn',school:'school',notes:'notes',note:'notes'}[p[0]];
  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- ({'':home,c:()=>p[2]!==undefined?region(p[1],+p[2]):country(p[1]),search,grapes,grape:()=>grape(p[1]),aromas,aroma:()=>aroma(p[1]),world,learn,school:()=>p[1]!==undefined?lesson(+p[1]):school()}[p[0]]||nf)();
+ ({'':home,c:()=>p[2]!==undefined?region(p[1],+p[2]):country(p[1]),search,grapes,grape:()=>grape(p[1]),aromas,aroma:()=>aroma(p[1]),world,learn,school:()=>p[1]!==undefined?lesson(+p[1]):school(),notes:notesList,note:()=>p[1]==='new'?noteForm():p[2]==='edit'?noteForm(p[1]):noteView(p[1])}[p[0]]||nf)();
 }
 addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
