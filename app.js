@@ -1,12 +1,16 @@
 (()=>{
 const W=window.WINE,$=s=>document.querySelector(s),main=$('#main');
+const TYPENAME={r:'красное',w:'белое',p:'розовое',s:'игристое',d:'сладкое',f:'креплёное',o:'оранжевое'};
+const dot=t=>`<span class="dot t-${t}" aria-hidden="true"></span>`;
+const dots=ts=>{ts=[...new Set(ts)];return ts.length?`<span class="dots" role="img" aria-label="Стили: ${ts.map(t=>TYPENAME[t]).join(', ')}">${ts.map(dot).join('')}</span>`:''};
+const typesOfR=r=>r.st.map(s=>s.t);
 const TYPES={r:'Красное',w:'Белое',p:'Розовое',s:'Игристое',d:'Сладкое',f:'Креплёное',o:'Оранжевое'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=id=>W.countries.find(c=>c.id===id);
 const plural=(n,a)=>{const m=n%100,d=n%10;return n+' '+(m>10&&m<20?a[2]:d==1?a[0]:d>1&&d<5?a[1]:a[2])};
 const star=`<svg class="star" viewBox="0 0 200 200" aria-hidden="true"><path fill="currentColor" d="M100 4c3 38 6 62 14 78 14-6 40-22 76-38-26 28-42 50-50 64 14 8 28 24 36 50-26-12-44-22-60-24-6 14-8 36-16 64-8-28-10-50-16-64-16 2-34 12-60 24 8-26 22-42 36-50-8-14-24-36-50-64 36 16 62 32 76 38 8-16 11-40 14-78z"/></svg>`;
 const regionIds=()=>{const a=[];W.countries.forEach(c=>c.r.forEach((r,i)=>a.push({c,r,i})));return a};
-const grapeLink=k=>`<a class="pill" href="#/grape/${k}">${esc(W.grapes[k].n)}</a>`;
+const grapeLink=k=>`<a class="pill" href="#/grape/${k}">${dot(W.grapes[k].c)}${esc(W.grapes[k].n)}</a>`;
 const originOf=g=>(g.or||'Прочее').split(/[\/(]/)[0].trim()||'Прочее';
 const bars=(lbl,v)=>`<div class="meter"><span>${lbl}</span><span class="seg" role="img" aria-label="${lbl}: ${v} из 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span></div>`;
 const byColor=keys=>{const r=keys.filter(k=>W.grapes[k].c==='r'),w=keys.filter(k=>W.grapes[k].c==='w');return(r.length?`<p class="lbl">Красные</p><div class="chips">${r.map(grapeLink).join('')}</div>`:'')+(w.length?`<p class="lbl">Белые</p><div class="chips">${w.map(grapeLink).join('')}</div>`:'')};
@@ -19,7 +23,8 @@ function home(){
  set(`<div class="hero">${star}<h1>Винные<br>регионы</h1></div>
  <p class="mute">${W.countries.length} стран, ${regionIds().length} регионов, ${Object.keys(W.grapes).length} сортов. Выберите страну и идите вглубь: регион, сорта, стили.</p>
  <div class="row" role="group" aria-label="Фильтр">${[['all','Все'],['old','Старый свет'],['new','Новый свет']].map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div>
- <div class="grid">${list.map(c=>`<a class="card" href="#/c/${c.id}"><span class="code">${c.id.toUpperCase()}</span><h3>${esc(c.n)}</h3><span class="pill">${plural(c.r.length,['регион','региона','регионов'])}</span><ul>${c.r.slice(0,3).map(r=>`<li>${esc(r.n)}</li>`).join('')}</ul></a>`).join('')}</div>
+ <div class="grid">${list.map(c=>`<a class="card" href="#/c/${c.id}"><span class="code">${c.id.toUpperCase()}</span><h3>${esc(c.n)}</h3><span class="pill">${plural(c.r.length,['регион','региона','регионов'])}</span><ul>${c.r.slice(0,3).map(r=>`<li>${esc(r.n)}</li>`).join('')}</ul>${dots(c.r.flatMap(typesOfR))}</a>`).join('')}</div>
+ <div class="legend" aria-label="Условные обозначения">${Object.keys(TYPENAME).map(t=>`<span>${dot(t)}${TYPENAME[t]}</span>`).join('')}</div>
  <a class="btn" href="#/learn">Тренировка</a>
  <a class="btn line" href="#/school">Школа вина</a>
  <a class="card" href="#/world" style="min-height:0;margin-top:8px"><span class="code" aria-hidden="true">▲</span><h3>Мир вина сегодня</h3><div class="big" style="font-size:64px">${WORLD.stats[0][0]}</div><span class="pill">млн гл, 2026, оценка</span><p class="mute" style="margin:6px 0 0">Урожай, пошлины, правила ЕС, климат</p></a>`);
@@ -34,7 +39,7 @@ function country(id){
  <div class="chips"><span class="pill">${c.w==='old'?'Старый свет':'Новый свет'}</span><span class="pill">${esc(c.o)}</span><span class="pill">${plural(c.r.length,['регион','региона','регионов'])}</span><span class="pill">${plural(keys.length,['сорт','сорта','сортов'])} в справочнике</span>${(c.stats||[]).map(s=>`<span class="pill">${esc(s[0])}: ${esc(s[1])}</span>`).join('')}</div>
  <p style="font-size:19px;margin-top:8px">${esc(c.sum)}</p>${c.note?`<p class="mute">${esc(c.note)}</p>`:''}
  <nav class="jump" aria-label="Разделы страницы"><a href="#s-regions" data-j>Регионы</a><a href="#s-grapes" data-j>Сорта</a><a href="#s-label" data-j>Этикетка</a>${c.news?'<a href="#s-news" data-j>Новости</a>':''}</nav>
- <h2 id="s-regions">Регионы</h2><div class="grid">${c.r.map((r,i)=>`<a class="card" href="#/c/${c.id}/${i}"><h3>${esc(r.n)}</h3><span class="mute">${esc(r.o)}</span><ul>${r.g.slice(0,3).map(g=>`<li>${esc(W.grapes[g].n)}</li>`).join('')}</ul></a>`).join('')}</div>
+ <h2 id="s-regions">Регионы</h2><div class="grid">${c.r.map((r,i)=>`<a class="card" href="#/c/${c.id}/${i}"><h3>${esc(r.n)}</h3><span class="mute">${esc(r.o)}</span><ul>${r.g.slice(0,3).map(g=>`<li>${esc(W.grapes[g].n)}</li>`).join('')}</ul>${dots(typesOfR(r))}</a>`).join('')}</div>
  <h2 id="s-grapes">Сорта страны</h2><p class="mute">Чем больше регионов, где растёт сорт, тем выше он в списке.</p>${byColor(keys)}
  <h2 id="s-label">Как читать этикетку</h2><div class="box"><p>${esc(c.label)}</p>${c.cls.map(x=>`<details><summary>${esc(x[0])}</summary><p style="margin-top:8px">${esc(x[1])}</p></details>`).join('')}</div>
  ${c.news?`<h2 id="s-news">Новости</h2>${c.news.map(n=>`<div class="box"><span class="pill">${esc(n[0])}</span><p style="margin:6px 0">${esc(n[1])}</p><a class="src" href="${esc(n[2])}" target="_blank" rel="noopener">Источник ↗</a></div>`).join('')}`:''}`);
@@ -48,7 +53,7 @@ function region(id,i){
  <div class="chips"><span class="pill">${esc(r.o)}</span><span class="pill">${esc(c.n)}</span></div>
  <div class="box"><h3>Климат</h3><p>${esc(r.cl)}</p><h3>Почвы</h3><p style="margin:0">${esc(r.so)}</p></div>
  <div class="box"><h3>Сорта</h3>${byColor(r.g)}</div>
- <div class="box"><h3>Стили вин</h3>${r.st.map(s=>`<div class="st"><span class="type">${TYPES[s.t]||''}</span><b>${esc(s.nm)}</b><div class="mute">${esc(s.d)}</div></div>`).join('')}</div>
+ <div class="box"><h3>Стили вин</h3>${r.st.map(s=>`<div class="st"><span class="type">${dot(s.t)}${TYPES[s.t]||''}</span><b>${esc(s.nm)}</b><div class="mute">${esc(s.d)}</div></div>`).join('')}</div>
  <div class="box"><h3>Аппелласьоны</h3><p style="margin:0">${esc(r.ap)}</p></div>
  <div class="box"><h3>К столу</h3><p style="margin:0">${esc(r.pa)}</p></div>
  <div class="box"><h3>Запомнить</h3><p style="margin:0">${esc(r.f)}</p></div>
@@ -74,7 +79,7 @@ function grape(k){
  const by={};regionIds().forEach(x=>{if(x.r.g.includes(k))(by[x.c.id]=by[x.c.id]||[]).push(x)});
  const [b,a,t]=(g.bat||'').split(',').map(Number);
  set(`${back('#/grapes','Сорта')}<h1 class="sm">${esc(g.n)}</h1>
- <div class="chips"><span class="pill">${g.c==='r'?'Красный':'Белый'}</span><span class="pill">${esc(g.o)}</span>${g.or?`<span class="pill">Родина: ${esc(g.or)}</span>`:''}</div>
+ <div class="chips"><span class="pill">${dot(g.c)}${g.c==='r'?'Красный':'Белый'}</span><span class="pill">${esc(g.o)}</span>${g.or?`<span class="pill">Родина: ${esc(g.or)}</span>`:''}</div>
  <p style="font-size:19px;margin-top:8px">${esc(g.d)}</p>
  ${b?`<div class="box"><h3>Профиль</h3>${bars('Тело',b)}${bars('Кислотность',a)}${g.c==='r'?bars('Танины',t):''}</div>`:''}
  ${g.ar?`<div class="box"><h3>Ароматы</h3><div class="chips">${g.ar.split(', ').map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div></div>`:''}
