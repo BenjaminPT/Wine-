@@ -1,7 +1,9 @@
 :root{--bg:#f5efe4;--card:#ebe2d3;--ink:#1d1417;--mute:#5f5155;--line:#1d1417;--pill:#e2d6c3;--accent:#7a1a2c;--btn:var(--accent);--btn-ink:#fbf3ea;--dock:#1d1417;--dock-ink:#f5efe4;--r:28px;--sp:8px;
---t-r:#7b1e2e;--t-w:#dcc86e;--t-p:#e598a3;--t-s:#9cc0ba;--t-d:#e0a040;--t-f:#6b4430;--t-o:#e07a30}
+--t-r:#7b1e2e;--t-w:#dcc86e;--t-p:#e598a3;--t-s:#9cc0ba;--t-d:#e0a040;--t-f:#6b4430;--t-o:#e07a30;
+--a0:#b3394f;--a1:#e0a82e;--a2:#c46fa8;--a3:#5f9a52;--a4:#c2622a;--a5:#7d6d5c;--a6:#8a5a36}
 @media (prefers-color-scheme:dark){:root{--bg:#171013;--card:#221719;--ink:#f4eae4;--mute:#a99a9d;--line:#f4eae4;--pill:#2f2226;--accent:#e58a9b;--btn-ink:#1a0c10;--dock:#f4eae4;--dock-ink:#171013;
---t-r:#c4455b;--t-w:#e8d680;--t-p:#ee9fab;--t-s:#a6cbc5;--t-d:#eaaa50;--t-f:#b27a56;--t-o:#ec8a40}}
+--t-r:#c4455b;--t-w:#e8d680;--t-p:#ee9fab;--t-s:#a6cbc5;--t-d:#eaaa50;--t-f:#b27a56;--t-o:#ec8a40;
+--a0:#e0708a;--a1:#eab94a;--a2:#dc8cc2;--a3:#86bb78;--a4:#e58a52;--a5:#aa9a88;--a6:#bc8a62}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Inter Tight","SF Pro Display",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -93,3 +95,10 @@ details>summary{display:flex;justify-content:space-between;align-items:center}
 .btn.line{color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:0 0 16px}
 .legend span{display:inline-flex;align-items:center}
+
+.a0{background:var(--a0)}.a1{background:var(--a1)}.a2{background:var(--a2)}.a3{background:var(--a3)}.a4{background:var(--a4)}.a5{background:var(--a5)}.a6{background:var(--a6)}
+.desc{padding:10px 0;border-top:1px solid var(--pill)}.desc:first-of-type{border-top:0;padding-top:0}
+.desc p{margin:4px 0 4px;color:var(--ink)}
+.desc .src{display:inline-flex;min-height:32px;align-items:center;color:var(--accent);font-weight:500}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:18px}
+.logo{width:44px;height:44px;flex:none}
